@@ -1,47 +1,52 @@
-# Лабораторна робота 4 — DES
-Python 3.10+, Linux / WSL / Git Bash. Навчальний код, не для реального захисту.
+# Лабораторна робота № 4 — DES
+
+Реалізація алгоритму DES мовою Python: шифрування та розшифрування файлів у режимі CBC, обчислення та перевірка CBC-MAC. Використовується доповнення PKCS#7, випадковий IV для шифрування та нульовий IV для MAC.
+
+## Запуск
+
+Потрібен Python 3.10 або новіший. Основна програма не потребує сторонніх пакетів.
+
+Linux / WSL:
+
+```sh
+sh run.sh
+```
+
+Windows:
+
+```powershell
+py main.py
+```
+
+Інтерактивне меню підтримує шифрування, розшифрування, обчислення та перевірку MAC, введення шляхів до файлів і приховане введення ключів.
+
+## Командний рядок
 
 ```sh
 sh run.sh trace 133457799BBCDFF1 0123456789ABCDEF
-python3 tests.py
-python3 analysis_des.py
 printf 'Hello' > input.txt
 sh run.sh enc 0123456789ABCDEF input.txt encrypted.bin
 TAG=$(sh run.sh mac 133457799BBCDFF1 encrypted.bin)
 sh run.sh verify 133457799BBCDFF1 encrypted.bin "$TAG" && sh run.sh dec 0123456789ABCDEF encrypted.bin restored.txt
 sha256sum input.txt restored.txt
 ```
-Для прихованого введення ключа замініть KEYHEX на `-`.
-Парність: попередження; слабкі ключі відхиляються незалежно від парності.
-CBC-MAC з PKCS#7 не є безпечним для повідомлень змінної довжини. DES застарілий.
 
-## Відтворення графіків і тестів
-Для графіків встановіть `python3 -m pip install -r requirements.txt` (за потреби у віртуальному середовищі). Основна програма не потребує сторонніх пакетів. `python3 analysis_des.py` автоматично створює обидві PNG-гістограми. `python3 tests.py` перевіряє також приховане введення через псевдотермінал Linux/WSL, парність, слабкі ключі, доповнення та різні IV. Тест 16 IV є вибірковою перевіркою, а не доказом випадковості.
+Ключ задається 16 шістнадцятковими символами. Для прихованого введення замість ключа використовується `-`. Порушення парності викликає попередження, слабкі та напівслабкі ключі відхиляються незалежно від парності. Для шифрування та MAC використовуються різні ключі.
 
-## Перед здачею
-Додайте фактичне посилання на GitHub до протоколу. У декларації ШІ вкажіть допомогу з генерацією коду, тестів та тексту звіту; окремо зазначте лише ті перевірки, які справді виконали самостійно. Не використовуйте навчальні ключі для реальних даних.
+## Тестування та аналіз
 
-## Interactive mode
+```sh
+python3 tests.py
+python3 -m pip install -r requirements.txt
+python3 analysis_des.py
+```
 
-Run without command-line arguments:
+Тести охоплюють контрольні вектори DES, CBC і CBC-MAC, перевірку SHA-256 відновлених файлів, неправильні ключі, змінені дані, доповнення та IV. Перевірка прихованого введення через псевдотермінал виконується в Linux/WSL.
 
-Linux:
-    sh run.sh
+Аналітичні дослідження: лавинний ефект DES та поширення помилок у CBC. Скрипт `analysis_des.py` створює гістограми `avalanche_text.png` і `avalanche_key.png`.
 
-Windows:
-    py main.py
+Результати тестів та експериментів збережено у `results.txt`, `analysis.txt` і файлах `verification_*.txt`. Інтерактивний режим перевірено у Windows, автоматизовані тести та запуск меню — в Ubuntu (WSL). FreeBSD не тестувалася.
 
-The interactive menu supports:
-- File encryption (DES-CBC).
-- File decryption.
-- CBC-MAC generation.
-- CBC-MAC verification.
-- Hidden hexadecimal key input.
-- Interactive input and output file paths.
-- Invalid menu selection handling.
+## Обмеження
 
-All original command-line modes remain available.
-
-The interactive workflow was tested on Windows.
-Automated regression tests and interactive startup
-were successfully verified on Ubuntu (WSL).
+DES є застарілим алгоритмом. CBC-MAC із PKCS#7 не забезпечує належної безпеки для повідомлень змінної довжини. Реалізація призначена для навчальних цілей, а не для захисту реальних даних.
