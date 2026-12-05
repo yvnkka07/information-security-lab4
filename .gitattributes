@@ -1,1 +1,4 @@
+.gitattributes text eol=lf
 *.sh text eol=lf
+manual_tests/*.txt text eol=lf
+manual_tests/*.bin binary
