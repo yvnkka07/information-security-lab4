@@ -1,0 +1,29 @@
+Manual DES verification
+2026-12-05T17:13:32+00:00
+Python 3.14.4
+Original text:
+Information Security Lab 4. DES test by Yana Malashchenko.
+Encrypted data:
+ 3a bc aa 51 39 17 9f 3b 57 e1 92 b0 f2 d7 6c 7c
+ b4 f0 46 22 99 f0 a3 fe cf 73 67 45 d4 8e da 28
+ cd 15 8e d2 bc ec e5 9a 50 46 0a 14 94 ac a3 c2
+ e6 32 5d 5d 3d e5 53 54 82 7d 0a 20 da d1 89 75
+ ef fa 6e 6e 9d ac 20 0f
+SHA-256 verification:
+eff1500617825d3b8bb27d014211f862513bc36f046c455e0139e3184937a434  manual_tests/input.txt
+eff1500617825d3b8bb27d014211f862513bc36f046c455e0139e3184937a434  manual_tests/decrypted.txt
+Files are identical: OK
+MAC:
+F68A0A302FC0AFD8
+Valid MAC:
+OK
+Exit code: 0
+Modified file:
+FAIL
+Exit code: 1
+Wrong key:
+FAIL
+Exit code: 1
+Encrypt-then-MAC:
+OK
+Encrypt-then-MAC: OK
