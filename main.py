@@ -71,7 +71,61 @@ def decrypt(data,key):
 def mac(data,key):
     return cbc_encrypt(pad(data),key,bytes(8))[-8:]
 
+def interactive():
+    modes = {'1': 'enc', '2': 'dec', '3': 'mac', '4': 'verify'}
+    while True:
+        print('\nDES SECURITY SYSTEM\n1. Encrypt file\n2. Decrypt file\n3. Generate MAC\n4. Verify MAC\n0. Exit')
+        try:
+            choice = input('Select mode: ').strip()
+            if choice == '0':
+                return 0
+            if choice not in modes:
+                print('Invalid selection')
+                continue
+            mode = modes[choice]
+            key = parse_key(getpass.getpass('Key (16 hex digits): '))
+            source = input('Input file: ').strip()
+            target = None
+            if mode in ('enc', 'dec'):
+                target = input('Output file: ').strip()
+            elif mode == 'verify':
+                target = input('MAC (16 hex digits): ').strip()
+            result = execute(mode, key, source, target)
+            if result == 0 and mode in ('enc', 'dec'):
+                print('Operation completed successfully.')
+        except (ValueError, OSError) as exc:
+            print(f'Error: {exc}', file=sys.stderr)
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+
+
+def execute(mode, key, source, target=None):
+    if mode == 'trace':
+        if not re.fullmatch(r'[0-9a-fA-F]{16}', source):
+            raise ValueError('Expected 16 hex digits')
+        print(' i K            L        R')
+        print(block(bytes.fromhex(source), round_keys(key), True).hex().upper())
+        return 0
+    data = Path(source).read_bytes()
+    if mode == 'mac':
+        print(mac(data, key).hex().upper())
+    elif mode == 'verify':
+        if not re.fullmatch(r'[0-9a-fA-F]{16}', target or ''):
+            raise ValueError('Invalid tag')
+        ok = hmac.compare_digest(mac(data, key), bytes.fromhex(target))
+        print('OK' if ok else 'FAIL')
+        return 0 if ok else 1
+    else:
+        if not target:
+            raise ValueError('Output path required')
+        Path(target).write_bytes(encrypt(data, key) if mode == 'enc' else decrypt(data, key))
+    return 0
+
+
 def main():
+    if len(sys.argv) == 1:
+        return interactive()
     parser=argparse.ArgumentParser(description='Educational DES/CBC/CBC-MAC')
     parser.add_argument('mode',choices=['enc','dec','mac','verify','trace'])
     parser.add_argument('key',help='16 hex digits or - for hidden input')
@@ -80,23 +134,7 @@ def main():
     args=parser.parse_args()
     try:
         key=parse_key(getpass.getpass('Key: ') if args.key=='-' else args.key)
-        if args.mode=='trace':
-            if not re.fullmatch(r'[0-9a-fA-F]{16}',args.source): raise ValueError('Expected 16 hex digits')
-            print(' i K            L        R')
-            print(block(bytes.fromhex(args.source),round_keys(key),True).hex().upper())
-            return 0
-        data=Path(args.source).read_bytes()
-        if args.mode=='mac':
-            print(mac(data,key).hex().upper())
-        elif args.mode=='verify':
-            if not re.fullmatch(r'[0-9a-fA-F]{16}',args.target or ''): raise ValueError('Invalid tag')
-            ok=hmac.compare_digest(mac(data,key),bytes.fromhex(args.target))
-            print('OK' if ok else 'FAIL')
-            return 0 if ok else 1
-        else:
-            if not args.target: raise ValueError('Output path required')
-            Path(args.target).write_bytes(encrypt(data,key) if args.mode=='enc' else decrypt(data,key))
-        return 0
+        return execute(args.mode, key, args.source, args.target)
     except (ValueError,OSError) as exc:
         print(f'Error: {exc}',file=sys.stderr)
         return 2

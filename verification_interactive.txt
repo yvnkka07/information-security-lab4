@@ -1,0 +1,28 @@
+Interactive DES verification
+
+Windows:
+Encryption: OK
+Decryption: OK
+Hidden key input: OK
+Interactive file paths: OK
+MAC generation: B8502EDFADDB8C15
+MAC verification: OK
+Menu navigation: OK
+Exit: OK
+
+Original file SHA256:
+EFF1500617825D3B8BB27D014211F862513BC36F046C455E0139E3184937A434
+
+Decrypted file SHA256:
+EFF1500617825D3B8BB27D014211F862513BC36F046C455E0139E3184937A434
+
+SHA256 comparison: MATCH
+
+Ubuntu (WSL):
+Automated regression tests: ALL TESTS PASSED
+Test exit code: 0
+Interactive menu startup: OK
+Invalid menu selection handling: OK
+Exit: OK
+
+FreeBSD: not tested.
